@@ -1,3 +1,5 @@
+github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
+github.com/go-chi/chi/v5 v5.5.0/go.mod h1:d1IG7GtKPSjPyBP365PH8sAGVHk3qfB/IhjFNRH1wWM=
 github.com/go-fynx/envload v1.3.0 h1:91IN1TdxVsMX+NB4IN8CsbL6dfIIGmKJxnAZ6fuSndI=
 github.com/go-fynx/envload v1.3.0/go.mod h1:2PZNlU1z+7UH3TuzVjKBBs8HuoPybGSJX6sXxTjCbgc=
 github.com/joho/godotenv v1.5.1 h1:7eLL/+HRGLY0ldzfGMeQkb7vMd0as4CfYvUVzLqw0N0=
