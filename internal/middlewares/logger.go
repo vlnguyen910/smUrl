@@ -1,10 +1,11 @@
 package middlewares
 
 import (
+	"fmt"
 	"net/http"
 	"time"
-	"fmt"
 )
+
 type responseWriter struct {
 	http.ResponseWriter
 	statusCode int
@@ -30,7 +31,7 @@ func Logger(next http.Handler) http.Handler {
 		start := time.Now()
 		wrapped := &responseWriter{
 			ResponseWriter: w,
-			statusCode: http.StatusOK,
+			statusCode:     http.StatusOK,
 		}
 
 		next.ServeHTTP(wrapped, r)
@@ -48,4 +49,3 @@ func Logger(next http.Handler) http.Handler {
 		)
 	})
 }
-

@@ -11,7 +11,7 @@ import (
 
 func Setup() chi.Router {
 	r := chi.NewRouter()
-	
+
 	r.Use(middlewares.RequestID)
 	r.Use(middleware.Logger)
 
@@ -19,6 +19,6 @@ func Setup() chi.Router {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
-	
+
 	return r
 }

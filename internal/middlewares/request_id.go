@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-type contextKey string 
+type contextKey string
 
 const RequestIDKey contextKey = "requestID"
 

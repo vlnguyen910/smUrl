@@ -7,14 +7,14 @@ import (
 	"github.com/vlnguyen910/smUrl/internal/config"
 	"github.com/vlnguyen910/smUrl/internal/routes"
 )
- 
-func main() {  
+
+func main() {
 	if err := config.Load(".env"); err != nil {
-        log.Fatal("Config error:", err)
-    }
-    cfg := config.Get()
-	r:= routes.Setup()
-	if err := http.ListenAndServe(":" + cfg.Port, r); err != nil {
+		log.Fatal("Config error:", err)
+	}
+	cfg := config.Get()
+	r := routes.Setup()
+	if err := http.ListenAndServe(":"+cfg.Port, r); err != nil {
 		panic(err)
 	}
 }
