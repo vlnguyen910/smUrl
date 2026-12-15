@@ -1,33 +1,43 @@
 package config
 
 import (
-	"sync"
-	"time"
+	"fmt"
+	"os"
 
-	"github.com/go-fynx/envload"
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
-	Port            string        `env:"PORT" default:"8080"`
-	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" default:"10s"`
-	DatabaseURL     string        `env:"DATABASE_URL" required:"true"`
+	Port        string
+	Env         string
+	DatabaseUrl string
 }
 
-var (
-	instance Config
-	once     sync.Once
-	loadErr  error
-)
+func Load() (*Config, error) {
+	_ = godotenv.Load()
+	cfg := &Config{}
+	cfg.DatabaseUrl = os.Getenv("DATABASE_URL")
+	if cfg.DatabaseUrl == "" {
+		return nil, fmt.Errorf("DATABASE_URL is required but not set")
+	}
 
-// Load initializes configuration (call once at startup)
-func Load(envPath string) error {
-	once.Do(func() {
-		loadErr = envload.LoadAndParse(envPath, &instance)
-	})
-	return loadErr
+	cfg.Port = os.Getenv("PORT")
+	if cfg.Port == "" {
+		cfg.Port = "8080" // sensible default
+	}
+
+	cfg.Env = os.Getenv("ENV")
+	if cfg.Env == "" {
+		cfg.Env = "dev"
+	}
+
+	return cfg, nil
 }
 
-// Get returns the loaded configuration
-func Get() Config {
-	return instance
+func (c *Config) IsDev() bool {
+	return c.Env == "dev"
+}
+
+func (c *Config) ServerAddress() string {
+	return ":" + c.Port
 }

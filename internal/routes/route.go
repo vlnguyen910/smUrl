@@ -6,10 +6,11 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/vlnguyen910/smUrl/internal/handlers"
 	"github.com/vlnguyen910/smUrl/internal/middlewares"
 )
 
-func Setup() chi.Router {
+func Setup(usersHandler *handlers.UserHandler) chi.Router {
 	r := chi.NewRouter()
 
 	r.Use(middlewares.RequestID)
@@ -18,6 +19,14 @@ func Setup() chi.Router {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+	})
+
+	r.Route("/api/v1", func(r chi.Router) {
+
+		r.Route("/users", func(r chi.Router) {
+			r.Get("/", usersHandler.ListUsers)
+			r.Get("/{id}", usersHandler.GetUserById)
+		})
 	})
 
 	return r
