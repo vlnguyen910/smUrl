@@ -25,6 +25,7 @@ func Setup(usersHandler *handlers.UserHandler) chi.Router {
 
 		r.Route("/users", func(r chi.Router) {
 			r.Get("/", usersHandler.ListUsers)
+			r.Get("/{id}", usersHandler.GetUserById)
 		})
 	})
 
