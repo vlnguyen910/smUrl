@@ -25,7 +25,8 @@ func main() {
 	defer database.Close()
 
 	usersHandler := handlers.NewUserHandler(database)
-	r := routes.Setup(usersHandler)
+	authHandler := handlers.NewAuthHandler(database)
+	r := routes.Setup(usersHandler, authHandler)
 	fmt.Printf("Server is running at port%s", cfg.ServerAddress())
 
 	if err := http.ListenAndServe(cfg.ServerAddress(), r); err != nil {
