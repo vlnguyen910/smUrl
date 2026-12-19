@@ -25,7 +25,7 @@ func main() {
 	defer database.Close()
 
 	usersHandler := handlers.NewUserHandler(database)
-	authHandler := handlers.NewAuthHandler(database)
+	authHandler := handlers.NewAuthHandler(database, cfg)
 	r := routes.Setup(usersHandler, authHandler)
 	fmt.Printf("Server is running at port%s", cfg.ServerAddress())
 

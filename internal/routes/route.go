@@ -23,6 +23,7 @@ func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler
 
 	r.Route("/auth", func(r chi.Router) {
 		r.Post("/register", authHandler.Register)
+		r.Post("/login", authHandler.Login)
 	})
 
 	r.Route("/api/v1", func(r chi.Router) {
