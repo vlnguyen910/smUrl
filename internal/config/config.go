@@ -11,6 +11,7 @@ type Config struct {
 	Port        string
 	Env         string
 	DatabaseUrl string
+	JwtSerect   string
 }
 
 func Load() (*Config, error) {
@@ -29,6 +30,11 @@ func Load() (*Config, error) {
 	cfg.Env = os.Getenv("ENV")
 	if cfg.Env == "" {
 		cfg.Env = "dev"
+	}
+
+	cfg.Env = os.Getenv("JWT_SERECT")
+	if cfg.Env == "" {
+		return nil, fmt.Errorf("JWT_SERECT is required")
 	}
 
 	return cfg, nil
