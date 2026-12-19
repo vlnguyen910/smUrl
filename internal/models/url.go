@@ -11,10 +11,11 @@ const (
 )
 
 type ShortUrl struct {
-	ID          string    `json:"id,omitempty" db:"id"`
+	ID          string    `json:"-" db:"id"`
+	UserId      string    `json:"owner" db:"user_id"`
 	ShortCode   string    `json:"shortCode" db:"short_code"`
 	OriginalUrl string    `json:"originalUrl" db:"original_url"`
-	CreateAt    time.Time `json:"createAt" db:"create_at"`
+	CreateAt    time.Time `json:"createAt" db:"created_at"`
 	ExpiresAt   time.Time `json:"expiresAt" db:"expires_at"`
 	Status      UrlStatus `json:"status" db:"status"`
 }
