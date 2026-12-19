@@ -38,6 +38,8 @@ func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler
 		r.Route("/url", func(r chi.Router) {
 			r.Post("/", urlHandler.CreateShortUrl)
 			r.Get("/{code}", urlHandler.GetUrlByCode)
+			r.Put("/{code}", urlHandler.UpdateShortUrl)
+			r.Delete("/{code}", urlHandler.DeleteShortUrl)
 		})
 	})
 

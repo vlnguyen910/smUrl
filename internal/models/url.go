@@ -31,3 +31,8 @@ type CreateShortUrlRespone struct {
 	Status    UrlStatus `json:"status"`
 	ExpiresAt time.Time `json:"expiresAt"`
 }
+
+type UpdateShortUrlRequest struct {
+	Status    UrlStatus `json:"status"`
+	ExpiresAt time.Time `json:"expiresAt"`
+}

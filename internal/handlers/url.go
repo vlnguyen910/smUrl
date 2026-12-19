@@ -88,6 +88,57 @@ func (h *UrlHandler) GetUrlByCode(w http.ResponseWriter, r *http.Request) {
 	ownerId := middlewares.GetUserID(r.Context())
 	if shortUrl.UserId != ownerId {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "you have no authorized for this"})
+		return
 	}
 	writeJSON(w, http.StatusOK, shortUrl)
+}
+
+func (h *UrlHandler) UpdateShortUrl(w http.ResponseWriter, r *http.Request) {
+	code := chi.URLParam(r, "code")
+	var req models.UpdateShortUrlRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "invalid request"})
+		return
+	}
+
+	if req.Status == "" || req.ExpiresAt.IsZero() {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "status and expiresAt is required"})
+		return
+	}
+
+	query := `UPDATE short_urls 
+						SET status = $1, expires_at = $2
+						WHERE short_code = $3
+						RETURNING short_code, original_url, status, expires_at`
+	result, err := h.DB.Exec(query, req.Status, req.ExpiresAt, code)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed at update short url, " + err.Error()})
+		return
+	}
+
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "shorten url not found"})
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *UrlHandler) DeleteShortUrl(w http.ResponseWriter, r *http.Request) {
+	code := chi.URLParam(r, "code")
+	query := "DELETE FROM short_urls WHERE short_code = $1"
+	result, err := h.DB.Exec(query, code)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to delete short url"})
+		return
+	}
+
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "shorten url not found"})
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
