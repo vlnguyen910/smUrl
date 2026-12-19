@@ -12,6 +12,7 @@ require (
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
+	github.com/mazen160/go-random v0.0.0-20210308102632-d2b501c85c03 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 )

@@ -1,3 +1,4 @@
+--   - Works across distributed systems
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Create the users table
