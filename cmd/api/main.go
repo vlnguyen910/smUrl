@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -15,8 +16,8 @@ import (
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
-		os.Stderr.WriteString("Config error: " + err.Error() + "\n")
-		os.Stderr.WriteString("See .env.example for required variables.\n")
+		fmt.Fprintf(os.Stderr, "Config error: %s\n", err.Error())
+		fmt.Fprintln(os.Stderr, "See .env.example for required variables.")
 		os.Exit(1)
 	}
 
@@ -31,7 +32,11 @@ func main() {
 		slog.Error("failed to connect to database", slog.String("error", err.Error()))
 		os.Exit(1)
 	}
-	defer database.Close()
+	defer func() {
+		if err := database.Close(); err != nil {
+			slog.Error("failed to close database", slog.String("error", err.Error()))
+		}
+	}()
 
 	usersHandler := handlers.NewUserHandler(database)
 	authHandler := handlers.NewAuthHandler(database, cfg)

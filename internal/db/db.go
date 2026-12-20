@@ -21,7 +21,7 @@ func Connect(connectString string) (*sqlx.DB, error) {
 	db.SetConnMaxLifetime(5 * time.Minute)
 
 	if err := db.Ping(); err != nil {
-		return nil, fmt.Errorf("Failed at ping to db: %w", err)
+		return nil, fmt.Errorf("failed to ping db: %w", err)
 	}
 
 	slog.Debug("database connection established",

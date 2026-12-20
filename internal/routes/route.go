@@ -2,6 +2,7 @@ package routes
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -20,7 +21,9 @@ func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler
 
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"}); err != nil {
+			slog.Error("failed to encode health response", slog.String("error", err.Error()))
+		}
 	})
 
 	r.Get("/{code}", redirectHandler.RedirectOriginalUrl)

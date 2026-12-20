@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -22,7 +23,9 @@ func NewUserHandler(db *sqlx.DB) *UserHandler {
 func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(data)
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		slog.Error("failed to encode response", slog.String("error", err.Error()))
+	}
 }
 
 func (h *UserHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
