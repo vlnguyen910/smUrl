@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jmoiron/sqlx"
 	"github.com/vlnguyen910/smUrl/internal/models"
+	"github.com/vlnguyen910/smUrl/internal/validator"
 )
 
 type RedirectHandler struct {
@@ -20,6 +21,11 @@ func NewRedirectHandle(db *sqlx.DB) *RedirectHandler {
 
 func (h *RedirectHandler) RedirectOriginalUrl(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
+	if err := validator.Validate.Var(code, "required"); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid code"})
+		return
+	}
+
 	query := `SELECT original_url, expires_at, status 
 						FROM short_urls
 						WHERE short_code = $1`
