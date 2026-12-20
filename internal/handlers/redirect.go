@@ -21,7 +21,7 @@ func NewRedirectHandle(db *sqlx.DB) *RedirectHandler {
 
 func (h *RedirectHandler) RedirectOriginalUrl(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
-	if err := validator.Validate.Var(code, "required"); err != nil {
+	if err := validator.Validate.Var(code, "required,len=7"); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid code"})
 		return
 	}

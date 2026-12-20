@@ -147,7 +147,7 @@ func (h *UrlHandler) UpdateShortUrl(w http.ResponseWriter, r *http.Request) {
 
 func (h *UrlHandler) DeleteShortUrl(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
-	if err := validator.Validate.Var(code, "len=6"); err != nil {
+	if err := validator.Validate.Var(code, "required,len=7"); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid code"})
 		return
 	}
