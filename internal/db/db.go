@@ -2,6 +2,7 @@ package db
 
 import (
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -23,6 +24,9 @@ func Connect(connectString string) (*sqlx.DB, error) {
 		return nil, fmt.Errorf("Failed at ping to db: %w", err)
 	}
 
-	fmt.Println("Connected to database")
+	slog.Debug("database connection established",
+		slog.Int("max_open_conns", 25),
+		slog.Int("max_idle_conns", 5),
+	)
 	return db, nil
 }

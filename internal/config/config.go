@@ -32,7 +32,7 @@ func Load() (*Config, error) {
 		cfg.Env = "dev"
 	}
 
-	cfg.Env = os.Getenv("JWT_SERECT")
+	cfg.JwtSerect = os.Getenv("JWT_SERECT")
 	if cfg.Env == "" {
 		return nil, fmt.Errorf("JWT_SERECT is required")
 	}
