@@ -27,7 +27,8 @@ func main() {
 	usersHandler := handlers.NewUserHandler(database)
 	authHandler := handlers.NewAuthHandler(database, cfg)
 	urlHandler := handlers.NewUrlHandler(database)
-	r := routes.Setup(usersHandler, authHandler, urlHandler, cfg)
+	redirectHandler := handlers.NewRedirectHandle(database)
+	r := routes.Setup(usersHandler, authHandler, urlHandler, redirectHandler, cfg)
 	fmt.Printf("Server is running at port%s", cfg.ServerAddress())
 
 	if err := http.ListenAndServe(cfg.ServerAddress(), r); err != nil {

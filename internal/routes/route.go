@@ -11,7 +11,7 @@ import (
 	"github.com/vlnguyen910/smUrl/internal/middlewares"
 )
 
-func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, urlHandler *handlers.UrlHandler, cfg *config.Config) chi.Router {
+func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler, urlHandler *handlers.UrlHandler, redirectHandler *handlers.RedirectHandler, cfg *config.Config) chi.Router {
 	r := chi.NewRouter()
 
 	r.Use(middlewares.RequestID)
@@ -21,6 +21,8 @@ func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
+
+	r.Get("/{code}", redirectHandler.RedirectOriginalUrl)
 
 	r.Route("/auth", func(r chi.Router) {
 		r.Post("/register", authHandler.Register)
