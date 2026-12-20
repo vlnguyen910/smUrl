@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jmoiron/sqlx"
 	"github.com/vlnguyen910/smUrl/internal/models"
+	"github.com/vlnguyen910/smUrl/internal/validator"
 )
 
 type UserHandler struct {
@@ -39,6 +40,10 @@ func (h *UserHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 
 func (h *UserHandler) GetUserById(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
+	if err := validator.Validate.Var(id, "required, uuid4"); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id format"})
+		return
+	}
 	var user models.User
 
 	query := `SELECT name, email, created_at FROM users WHERE id = $1`

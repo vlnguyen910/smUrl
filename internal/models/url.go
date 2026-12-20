@@ -21,7 +21,7 @@ type ShortUrl struct {
 }
 
 type CreateShortUrlRequest struct {
-	OriginalUrl string    `json:"originalUrl"`
+	OriginalUrl string    `json:"originalUrl" validate:"required"`
 	ExpiresAt   time.Time `json:"expiresAt"`
 }
 

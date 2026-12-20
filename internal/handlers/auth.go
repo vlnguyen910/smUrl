@@ -12,6 +12,7 @@ import (
 	"github.com/matthewhartstonge/argon2"
 	"github.com/vlnguyen910/smUrl/internal/config"
 	"github.com/vlnguyen910/smUrl/internal/models"
+	"github.com/vlnguyen910/smUrl/internal/validator"
 )
 
 type AuthHandler struct {
@@ -30,8 +31,11 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Name == "" || req.Email == "" || req.Password == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name, email and password is required"})
+	if err := validator.Validate.Struct(req); err != nil {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
+			"error":  "validation failed",
+			"fields": validator.FormatErrors(err),
+		})
 		return
 	}
 
@@ -43,11 +47,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	if (existUser != models.User{}) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "This email is already registered"})
-		return
-	}
-
-	if len(req.Password) < 6 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Password length must 8 charaters or above"})
 		return
 	}
 
@@ -79,8 +78,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Email == "" || req.Password == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "email and password are required"})
+	if err := validator.Validate.Struct(req); err != nil {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
+			"error":  "validation failed",
+			"fields": validator.FormatErrors(err),
+		})
 		return
 	}
 
@@ -112,8 +114,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *AuthHandler) getUserByEmail(email string) (models.User, error) {
-	query := `SELECT id, email, password_hash FROM users WHERE email = $1`
 	var user models.User
+	if err := validator.Validate.Var(email, "required,email"); err != nil {
+		return user, fmt.Errorf("invalid email")
+	}
+	query := `SELECT id, email, password_hash FROM users WHERE email = $1`
 	err := h.DB.Get(&user, query, email)
 	return user, err
 }

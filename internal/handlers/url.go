@@ -3,7 +3,6 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"time"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/mazen160/go-random"
 	"github.com/vlnguyen910/smUrl/internal/middlewares"
 	"github.com/vlnguyen910/smUrl/internal/models"
+	"github.com/vlnguyen910/smUrl/internal/validator"
 )
 
 type UrlHandler struct {
@@ -31,13 +31,16 @@ func (h *UrlHandler) CreateShortUrl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.OriginalUrl == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "url is required"})
+	if err := validator.Validate.Struct(req); err != nil {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
+			"error":  "validation failed",
+			"fields": validator.FormatErrors(err),
+		})
 		return
 	}
 
 	if req.ExpiresAt.IsZero() {
-		req.ExpiresAt = time.Now().AddDate(1, 0, 0) // default expires at 1 year later
+		req.ExpiresAt = time.Now().AddDate(1, 0, 0)
 	}
 
 	shortCode, err := random.String(7)
@@ -51,7 +54,6 @@ func (h *UrlHandler) CreateShortUrl(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "login is required"})
 		return
 	}
-	fmt.Println(userId)
 
 	var shortUrl models.ShortUrl
 	query := `INSERT INTO short_urls (user_id, short_code, original_url, expires_at)
@@ -74,6 +76,11 @@ func (h *UrlHandler) CreateShortUrl(w http.ResponseWriter, r *http.Request) {
 
 func (h *UrlHandler) GetUrlByCode(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
+	if err := validator.Validate.Var(code, "len=6"); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid code"})
+		return
+	}
+
 	var shortUrl models.ShortUrl
 	query := `SELECT * FROM short_urls WHERE short_code = $1`
 	if err := h.DB.Get(&shortUrl, query, code); err != nil {
@@ -95,9 +102,22 @@ func (h *UrlHandler) GetUrlByCode(w http.ResponseWriter, r *http.Request) {
 
 func (h *UrlHandler) UpdateShortUrl(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
+	if err := validator.Validate.Var(code, "len=6"); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid code"})
+		return
+	}
+
 	var req models.UpdateShortUrlRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "invalid request"})
+		return
+	}
+
+	if err := validator.Validate.Struct(req); err != nil {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
+			"error":  "validation failed",
+			"fields": validator.FormatErrors(err),
+		})
 		return
 	}
 
@@ -127,6 +147,11 @@ func (h *UrlHandler) UpdateShortUrl(w http.ResponseWriter, r *http.Request) {
 
 func (h *UrlHandler) DeleteShortUrl(w http.ResponseWriter, r *http.Request) {
 	code := chi.URLParam(r, "code")
+	if err := validator.Validate.Var(code, "len=6"); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid code"})
+		return
+	}
+
 	query := "DELETE FROM short_urls WHERE short_code = $1"
 	result, err := h.DB.Exec(query, code)
 	if err != nil {
