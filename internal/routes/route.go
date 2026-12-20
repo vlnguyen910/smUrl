@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
+	chimdw "github.com/go-chi/chi/v5/middleware"
 	"github.com/vlnguyen910/smUrl/internal/config"
 	"github.com/vlnguyen910/smUrl/internal/handlers"
 	"github.com/vlnguyen910/smUrl/internal/middlewares"
@@ -15,7 +15,8 @@ func Setup(usersHandler *handlers.UserHandler, authHandler *handlers.AuthHandler
 	r := chi.NewRouter()
 
 	r.Use(middlewares.RequestID)
-	r.Use(middleware.Logger)
+	r.Use(middlewares.RequestLogger)
+	r.Use(chimdw.Recoverer)
 
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
